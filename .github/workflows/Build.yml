@@ -18,27 +18,30 @@ jobs:
         run: brew install ldid dpkg xz
       - name: Get Theos
         run: git clone --recursive --depth=1 https://github.com/theos/theos.git "$HOME/theos"
-      - name: Get old iOS SDK
+      - name: Get old iOS SDKs
         run: |
           git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$HOME/sdks"
           cd "$HOME/sdks"
-          git sparse-checkout set iPhoneOS9.3.sdk
+          git sparse-checkout set iPhoneOS11.2.sdk iPhoneOS12.4.sdk iPhoneOS9.3.sdk
           mkdir -p "$HOME/theos/sdks"
-          cp -R iPhoneOS9.3.sdk "$HOME/theos/sdks/"
+          for d in iPhoneOS*.sdk; do cp -R "$d" "$HOME/theos/sdks/"; done
+          ls "$HOME/theos/sdks"
       - name: Build DEB
         run: |
           export THEOS="$HOME/theos"
-          for v in 4.0 5.0 6.0 7.0 8.0 9.0; do
-            echo "=== trying minimum iOS $v ==="
-            rm -rf .theos packages
-            if make package FINALPACKAGE=1 TARGET="iphone:clang:9.3:$v"; then
-              echo "BUILT with minimum iOS $v"
-              break
-            fi
+          for s in 11.2 12.4 9.3; do
+            [ -d "$THEOS/sdks/iPhoneOS$s.sdk" ] || continue
+            for v in 4.0 5.0 6.0 7.0 8.0 9.0; do
+              echo "=== trying SDK $s with minimum iOS $v ==="
+              rm -rf .theos packages
+              if make package FINALPACKAGE=1 TARGET="iphone:clang:$s:$v"; then
+                echo "BUILT with SDK $s and minimum iOS $v"
+                break 2
+              fi
+            done
           done
           ls packages/*.deb
       - uses: actions/upload-artifact@v4
         with:
           name: Thr0wback-deb
           path: packages/
-
