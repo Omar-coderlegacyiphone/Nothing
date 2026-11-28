@@ -8,7 +8,7 @@ APPLICATION_NAME := Thr0wback
 
 Thr0wback_FILES := main.m AppDelegate.m RootViewController.m
 Thr0wback_FRAMEWORKS := UIKit
-Thr0wback_CFLAGS := -fno-objc-arc -Wno-deprecated-declarations
+Thr0wback_CFLAGS := -fno-objc-arc -fno-modules -Wno-error -Wno-deprecated-declarations -Wno-deprecated-module-dot-map
 Thr0wback_LDFLAGS := -Wl,-ld_classic
 Thr0wback_RESOURCE_DIRS := Resources
 
