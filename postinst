@@ -1,0 +1,5 @@
+#!/bin/sh
+# Remove the old WebClip version if it is still around, then refresh the home screen.
+rm -rf /var/mobile/Library/WebClips/com.throwback.setup.webclip /var/mobile/Thr0wback 2>/dev/null
+uicache -p /Applications/Thr0wback.app >/dev/null 2>&1 || uicache >/dev/null 2>&1
+exit 0
