@@ -1,3 +1,30 @@
+name: Build DEB
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrange files
+        run: |
+          mkdir -p Resources layout/DEBIAN
+          mv Info.plist index.html Resources/
+          base64 -d < icon.b64 > Resources/Icon.png
+          mv postinst layout/DEBIAN/postinst
+          chmod 755 layout/DEBIAN/postinst
+      - name: Install tools
+        run: brew install ldid dpkg xz
+      - name: Get Theos
+        run: git clone --recursive --depth=1 https://github.com/theos/theos.git "$HOME/theos"
+      - name: Get old iOS SDK
+        run: |
+          git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$HOME/sdks"
+          cd "$HOME/sdks"
+          git sparse-checkout set iPhoneOS9.3.sdk
+          mkdir -p "$HOME/theos/sdks"
+          cp -R iPhoneOS9.3.sdk "$HOME/theos/sdks/"
       - name: Build DEB
         run: |
           export THEOS="$HOME/theos"
@@ -14,3 +41,4 @@
         with:
           name: Thr0wback-deb
           path: packages/
+
