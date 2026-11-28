@@ -1,35 +1,15 @@
-name: Build DEB
-on:
-  push:
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Arrange files
-        run: |
-          mkdir -p Resources layout/DEBIAN
-          mv Info.plist index.html Resources/
-          base64 -d < icon.b64 > Resources/Icon.png
-          mv postinst layout/DEBIAN/postinst
-          chmod 755 layout/DEBIAN/postinst
-      - name: Install tools
-        run: brew install ldid dpkg xz
-      - name: Get Theos
-        run: git clone --recursive --depth=1 https://github.com/theos/theos.git "$HOME/theos"
-      - name: Get old iOS SDK
-        run: |
-          git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$HOME/sdks"
-          cd "$HOME/sdks"
-          git sparse-checkout set iPhoneOS9.3.sdk
-          mkdir -p "$HOME/theos/sdks"
-          cp -R iPhoneOS9.3.sdk "$HOME/theos/sdks/"
-          ls "$HOME/theos/sdks"
       - name: Build DEB
         run: |
           export THEOS="$HOME/theos"
-          make package FINALPACKAGE=1
+          for v in 4.0 5.0 6.0 7.0 8.0 9.0; do
+            echo "=== trying minimum iOS $v ==="
+            rm -rf .theos packages
+            if make package FINALPACKAGE=1 TARGET="iphone:clang:9.3:$v"; then
+              echo "BUILT with minimum iOS $v"
+              break
+            fi
+          done
+          ls packages/*.deb
       - uses: actions/upload-artifact@v4
         with:
           name: Thr0wback-deb
